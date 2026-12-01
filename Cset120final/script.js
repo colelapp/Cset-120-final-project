@@ -154,23 +154,77 @@ function setupMenuButtons() {
 
 function addItemToSection(sectionDiv) {
     let name = prompt("Name of Item?");
-    if (!name) {
-        return;
-    }
+    if (!name) return;
 
     let price = prompt('Price of Item? (make sure to start with "$")');
-    if (!price) {
-        return;
-    }
+    if (!price) return;
 
     let imgurl = prompt("Enter a url for the image of the item you are adding");
 
     let newItem = document.createElement("div");
     newItem.innerHTML =
         '<img src="' + imgurl + '">' +
-        "<p>" + name + "</p>" +
-        "<p>" + price + "</p>" +
-        '<button class="cartButton">Add to Cart</button>';
+        '<p class="itemName">' + name + '</p>' +
+        '<p class="itemPrice">' + price + '</p>' +
+        '<button class="cartButton">Add to Cart</button>' +
+        '<button class="remove" onclick="removeItemFromMenu(this)">Remove From Menu</button>';
+
+    let removeBtn = newItem.querySelector(".remove");
+    if (localStorage.getItem("isManager") === "yes") {
+        removeBtn.style.display = "block";
+    } else {
+        removeBtn.style.display = "none";
+    }
 
     sectionDiv.appendChild(newItem);
+}
+
+function removeItemFromMenu(element) {
+    element.parentElement.remove();
+}
+
+let total = 0;
+
+const cartItems = document.getElementById("cartItems");
+
+const totalDisplay = document.getElementById("cartTotal");
+
+function addItemToCart(button) {
+
+    const item = button.parentElement;
+
+    const name =
+        item.querySelector(".itemName").textContent;
+
+    const price = parseFloat(
+        item.querySelector(".itemPrice")
+            .textContent
+            .replace("$", "")
+    );
+
+    total += price;
+
+    const cartItem =
+        document.createElement("p");
+
+    cartItem.textContent =
+        `${name} - $${price.toFixed(2)}`;
+
+    cartItems.appendChild(cartItem);
+
+    totalDisplay.textContent =
+        total.toFixed(2);
+}
+
+const buttons =
+    document.querySelectorAll(".cartButton");
+
+for (let i = 0; i < buttons.length; i++) {
+
+    buttons[i].addEventListener("click", function () {
+
+        addItemToCart(this);
+
+    });
+
 }

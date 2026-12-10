@@ -177,54 +177,113 @@ function addItemToSection(sectionDiv) {
     }
 
     sectionDiv.appendChild(newItem);
+    newItem.querySelector(".cartButton").addEventListener("click", function () {
+    addItemToCart(this);
+});
 }
 
 function removeItemFromMenu(element) {
     element.parentElement.remove();
 }
 
-let total = 0;
 
 const cartItems = document.getElementById("cartItems");
-
 const totalDisplay = document.getElementById("cartTotal");
 
 function addItemToCart(button) {
 
+
     const item = button.parentElement;
 
-    const name =
-        item.querySelector(".itemName").textContent;
+    const name = item.querySelector(".itemName").textContent;
 
     const price = parseFloat(
-        item.querySelector(".itemPrice")
-            .textContent
-            .replace("$", "")
+        item.querySelector(".itemPrice").textContent.replace("$", "")
     );
 
-    total += price;
+    let existingItem = Array.from(
+        cartItems.children
+    ).find(row => row.dataset.name === name);
 
-    const cartItem =
-        document.createElement("p");
+    if (existingItem) {
 
-    cartItem.textContent =
-        `${name} - $${price.toFixed(2)}`;
+        
+        let quantityInput = existingItem.querySelector(".quantity");
 
-    cartItems.appendChild(cartItem);
+        quantityInput.value = parseInt(quantityInput.value) + 1;
 
-    totalDisplay.textContent =
-        total.toFixed(2);
+    } else {
+
+        
+        let cartRow = document.createElement("div");
+
+        cartRow.classList.add("cart-row");
+
+        cartRow.dataset.name = name;
+        cartRow.dataset.price = price;
+
+        cartRow.innerHTML = `
+            <span class="cartItem">${name}</span>
+
+            <span class="cartPrice">$${price.toFixed(2)}</span>
+
+            <input
+                type="number"
+                class="quantity"
+                value="1"
+                min="1"
+            >
+            
+
+        `;
+
+        cartItems.appendChild(cartRow);
+
+     
+        const quantityInput = cartRow.querySelector(".quantity");
+
+        quantityInput.addEventListener("change", updateCartTotal);
+    }
+
+    updateCartTotal();
 }
 
-const buttons =
-    document.querySelectorAll(".cartButton");
+function updateCartTotal() {
 
-for (let i = 0; i < buttons.length; i++) {
+    let total = 0;
 
-    buttons[i].addEventListener("click", function () {
+    const rows = cartItems.querySelectorAll(".cart-row");
 
-        addItemToCart(this);
+    rows.forEach(row => {
+
+        const price = parseFloat(row.dataset.price);
+
+        const quantityInput = row.querySelector(".quantity");
+
+        let quantity = parseInt(quantityInput.value);
+
+        if (isNaN(quantity) || quantity < 1) {
+            quantity = 1;
+            quantityInput.value = 1;
+        }
+        
+        total += price*quantity;
+    });
+
+    totalDisplay.textContent = total.toFixed(2);
+}
+
+
+function setupCartButtons() {
+
+    document.querySelectorAll(".cartButton").forEach(button => {
+
+        button.addEventListener("click", function () {
+            addItemToCart(this);
+        });
 
     });
 
 }
+
+setupCartButtons();

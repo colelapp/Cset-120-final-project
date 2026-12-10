@@ -248,6 +248,74 @@ button.remove {
     display: none;
 }
 
+.cart-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    align-items: center;
+    padding: 10px;
+    text-align: center;
+}
+
+.cart-column {
+    text-align: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 30px;
+}
+
+.quantity {
+    width: 80px;
+    padding: 5px;
+    justify-self: center;
+}
+
+.cartItem,
+.cartPrice {
+    font-size: 25px;
+    text-align: center;
+    display: flex;
+    justify-content: center;
+
+    .cart-quantity {
+        text-align: center;
+    }
+}
+
+.payment {
+    background-color: darkred;
+    margin: 0 auto;
+    overflow-y: hidden;
+}
+
+.payment main {
+    background-color: orange;
+    padding: 20px;
+    height: 100vh;
+}
+
+.payment header {
+    width: 100%;
+}
+
+.payment main h2 {
+    text-align: center;
+    font-size: 50px;
+    margin-bottom: 20px;
+}
+
+.payment main p {
+    text-align: center;
+    font-size: 30px;
+    margin-bottom: 20px;
+}
+
+.payment main button {
+    padding: 20px;
+    margin: 20px auto;
+    display: block;
+    width: 45%;
+}
+
 @media screen and (min-width: 765px) {
     .mainmenu {
         width: 80%;
@@ -256,5 +324,39 @@ button.remove {
     .cartButton:hover {
         background-color: rgb(87, 57, 0);
         transition-duration: 0.5s;
+    }
+
+    .payment main {
+        width: 80%;
+        margin: 0 auto;
+    }
+
+    .cart-column {
+        font-size: 45px;
+    }
+
+    .cart-footer {
+        display: flex;
+        align-items: center;
+        /* Vertically centers the total and button */
+        justify-content: flex-end;
+        /* Or use space-between to push them to opposite edges */
+        gap: 68%;
+        /* Clean spacing between total and button */
+        margin-right: 50px;
+    }
+
+    .total {
+        margin: 0;
+        /* Removes default h3 margin that shifts alignment */
+    }
+
+    .checkout-button {
+        padding: 8px 16px;
+        cursor: pointer;
+    }
+    .remove-button{
+        width: 50px;
+        height: 50px;
     }
 }

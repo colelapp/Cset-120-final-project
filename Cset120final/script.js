@@ -18,6 +18,7 @@ window.onload = function () {
         showManagerButtons();
     }
 
+    addEditButtons();
     setupMenuButtons();
     setupCartButtons();   
     renderCart();
@@ -188,6 +189,7 @@ function addItemToSection(sectionDiv) {
         addItemToCart(this);
     });
 
+    addEditButtons();
     saveMenu();
 }
 
@@ -335,4 +337,49 @@ function setupCartButtons() {
     });
 }
 
+function addEditButtons() {
+    let isManager = localStorage.getItem("isManager") === "yes";
 
+    document.querySelectorAll(".remove").forEach(function (removeButton) {
+        let item = removeButton.parentElement;
+        let editButton = item.querySelector(".edit");
+
+        if (!editButton) {
+            editButton = document.createElement("button");
+            editButton.className = "edit";
+            editButton.textContent = "Edit";
+            editButton.setAttribute("onclick", "editItem(this)");
+            item.appendChild(editButton);
+        }
+
+        editButton.style.display = isManager ? "block" : "none";
+        removeButton.style.display = isManager ? "block" : "none";
+    });
+}
+
+function editItem(button) {
+    let item = button.parentElement;
+    let name = item.querySelector(".itemName");
+    let price = item.querySelector(".itemPrice");
+    let image = item.querySelector("img");
+    let oldName = name.textContent;
+    let newName = prompt("Name:", name.textContent);
+    let newPrice = prompt("Price:", price.textContent);
+    let newImage = prompt("Image URL:", image.getAttribute("src"));
+
+    if (newName) name.textContent = newName;
+    if (newImage) image.setAttribute("src", newImage);
+    if (newPrice) {
+        let number = parseFloat(newPrice.replace("$", ""));
+        if (!isNaN(number)) price.textContent = "$" + number.toFixed(2);
+    }
+
+    saveMenu();
+    let inCart = cart.find(entry => entry.name === oldName);
+    if (inCart) {
+        inCart.name = name.textContent;
+        inCart.price = parseFloat(price.textContent.replace("$", ""));
+        saveCart();
+        renderCart();
+    }
+}

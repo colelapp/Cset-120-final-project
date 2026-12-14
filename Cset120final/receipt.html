@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PizzaRequest: Receipt</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header class="menu">
+        <h2>PizzaRequest — Receipt</h2>
+    </header>
+
+    <main class="receipt-container">
+        <p id="receiptDate"></p>
+        <p id="receiptCustomer"></p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Qty</th>
+                    <th>Price</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+            <tbody id="receiptItems"></tbody>
+        </table>
+
+        <div class="receipt-summary">
+            <p>Subtotal: $<span id="receiptSubtotal">0.00</span></p>
+            <p id="tip-section"></p>
+            <p>Tax (6%): $<span id="receiptTax">0.00</span></p>
+            <p id="otherInfo"></p>
+            
+            <h3>Total: $<span id="receiptTotal">0.00</span></h3>
+            
+            
+        </div>
+
+        <div class="receipt-actions">
+            <button type="button" onclick="window.print()">Print Receipt</button>
+            <a href="menu.html">Back to Menu</a>
+
+        </div>
+    </main>
+
+    <script src="receipt.js"></script>
+</body>
+
+</html>

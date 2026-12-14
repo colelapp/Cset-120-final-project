@@ -1,6 +1,9 @@
 let managerEmail = "pizzarequest@pizza.com";
 let managerPassword = "PizzaRequest123";
 
+let savedCart = localStorage.getItem("pizzaCart");
+let cart = savedCart ? JSON.parse(savedCart) : [];
+
 let savedUsers = localStorage.getItem("users");
 let users = [];
 if (savedUsers !== null) {
@@ -8,12 +11,16 @@ if (savedUsers !== null) {
 }
 
 window.onload = function () {
+    loadSavedMenu();
+
     let isManager = localStorage.getItem("isManager");
     if (isManager === "yes") {
         showManagerButtons();
     }
 
     setupMenuButtons();
+    setupCartButtons();   
+    renderCart();
 };
 
 function signup() {
@@ -178,112 +185,154 @@ function addItemToSection(sectionDiv) {
 
     sectionDiv.appendChild(newItem);
     newItem.querySelector(".cartButton").addEventListener("click", function () {
-    addItemToCart(this);
-});
+        addItemToCart(this);
+    });
+
+    saveMenu();
 }
 
-function removeItemFromMenu(element) {
-    element.parentElement.remove();
+function saveMenu() {
+    let menuData = {
+        pizza: document.getElementById("pizzaSection").innerHTML,
+        drinks: document.getElementById("drinkSection").innerHTML,
+        sides: document.getElementById("sideSection").innerHTML,
+        treats: document.getElementById("treatSection").innerHTML
+    };
+    localStorage.setItem("savedMenu", JSON.stringify(menuData));
 }
 
-
-const cartItems = document.getElementById("cartItems");
-const totalDisplay = document.getElementById("cartTotal");
-
-function addItemToCart(button) {
-
-
-    const item = button.parentElement;
-
-    const name = item.querySelector(".itemName").textContent;
-
-    const price = parseFloat(
-        item.querySelector(".itemPrice").textContent.replace("$", "")
-    );
-
-    let existingItem = Array.from(
-        cartItems.children
-    ).find(row => row.dataset.name === name);
-
-    if (existingItem) {
-
-        
-        let quantityInput = existingItem.querySelector(".quantity");
-
-        quantityInput.value = parseInt(quantityInput.value) + 1;
-
-    } else {
-
-        
-        let cartRow = document.createElement("div");
-
-        cartRow.classList.add("cart-row");
-
-        cartRow.dataset.name = name;
-        cartRow.dataset.price = price;
-
-        cartRow.innerHTML = `
-            <span class="cartItem">${name}</span>
-
-            <span class="cartPrice">$${price.toFixed(2)}</span>
-
-            <input
-                type="number"
-                class="quantity"
-                value="1"
-                min="1"
-            >
-            
-
-        `;
-
-        cartItems.appendChild(cartRow);
-
-     
-        const quantityInput = cartRow.querySelector(".quantity");
-
-        quantityInput.addEventListener("change", updateCartTotal);
+function loadSavedMenu() {
+    let saved = localStorage.getItem("savedMenu");
+    if (saved) {
+        let menuData = JSON.parse(saved);
+        if (document.getElementById("pizzaSection")) {
+            document.getElementById("pizzaSection").innerHTML = menuData.pizza;
+        }
+        if (document.getElementById("drinkSection")) {
+            document.getElementById("drinkSection").innerHTML = menuData.drinks;
+        }
+        if (document.getElementById("sideSection")) {
+            document.getElementById("sideSection").innerHTML = menuData.sides;
+        }
+        if (document.getElementById("treatSection")) {
+            document.getElementById("treatSection").innerHTML = menuData.treats;
+        }
     }
+}
 
+function removeItemFromMenu(button) {
+    button.parentElement.remove();
+    saveMenu();
+}
+
+function removeItemFromCart(button) {
+    button.parentElement.remove()
     updateCartTotal();
 }
 
-function updateCartTotal() {
+let cartItems = document.getElementById("cartItems");
+let totalDisplay = document.getElementById("cartTotal");
 
+function saveCart() {
+    localStorage.setItem("pizzaCart", JSON.stringify(cart));
+}
+
+function addItemToCart(button) {
+    let item = button.parentElement;
+    let name = item.querySelector(".itemName").textContent.trim();
+    let price = parseFloat(
+        item.querySelector(".itemPrice").textContent.replace("$", "")
+    );
+
+    let existingItem = cart.find(entry => entry.name === name);
+    if (existingItem) {
+        existingItem.quantity += 1;
+    } else {
+        cart.push({
+            name: name,
+            price: price,
+            quantity: 1
+        });
+    }
+
+    saveCart();
+    renderCart();
+}
+
+function removeItemFromCart(name) {
+    cart = cart.filter(entry => entry.name !== name);
+    saveCart();
+    renderCart();
+}
+
+function renderCart() {
+    if (!cartItems || !totalDisplay) return;
+
+    cartItems.innerHTML = "";
     let total = 0;
 
-    const rows = cartItems.querySelectorAll(".cart-row");
-
-    rows.forEach(row => {
-
-        const price = parseFloat(row.dataset.price);
-
-        const quantityInput = row.querySelector(".quantity");
-
-        let quantity = parseInt(quantityInput.value);
-
-        if (isNaN(quantity) || quantity < 1) {
-            quantity = 1;
-            quantityInput.value = 1;
+    cart.forEach(entry => {
+        let qty = parseInt(entry.quantity, 10);
+        if (isNaN(qty) || qty < 1) {
+            qty = 1;
+            entry.quantity = 1;
         }
-        
-        total += price*quantity;
+
+        total += entry.price * qty;
+
+        let cartRow = document.createElement("div");
+        cartRow.classList.add("cart-row");
+        cartRow.dataset.name = entry.name;
+        cartRow.dataset.price = entry.price;
+
+        let nameSpan = document.createElement("span");
+        nameSpan.className = "cartItem";
+        nameSpan.textContent = entry.name;
+
+        let priceSpan = document.createElement("span");
+        priceSpan.className = "cartPrice";
+        priceSpan.textContent = "$" + entry.price.toFixed(2);
+
+        let quantityInput = document.createElement("input");
+        quantityInput.type = "number";
+        quantityInput.className = "quantity";
+        quantityInput.min = "1";
+        quantityInput.value = qty;
+        quantityInput.addEventListener("change", function () {
+            let updatedQty = parseInt(this.value, 10);
+            if (isNaN(updatedQty) || updatedQty < 1) {
+                updatedQty = 1;
+                this.value = 1;
+            }
+            entry.quantity = updatedQty;
+            saveCart();
+            renderCart();
+        });
+
+        let removeImg = document.createElement("img");
+        removeImg.src = "icon-471759.png";
+        removeImg.alt = "Remove item";
+        removeImg.className = "remove-button";
+        removeImg.addEventListener("click", function () {
+            removeItemFromCart(entry.name);
+        });
+
+        cartRow.appendChild(nameSpan);
+        cartRow.appendChild(priceSpan);
+        cartRow.appendChild(quantityInput);
+        cartRow.appendChild(removeImg);
+        cartItems.appendChild(cartRow);
     });
 
     totalDisplay.textContent = total.toFixed(2);
 }
 
-
 function setupCartButtons() {
-
     document.querySelectorAll(".cartButton").forEach(button => {
-
         button.addEventListener("click", function () {
             addItemToCart(this);
         });
-
     });
-
 }
 
-setupCartButtons();
+

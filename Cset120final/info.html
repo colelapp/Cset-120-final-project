@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PizzaRequest: Checkout</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="payment">
+    <header class="menu">
+        <h2>PizzaRequest</h2>
+    </header>
+    <main>
+        <div class="row">
+            <div>
+                <label>Full Name</label>
+                <input type="text" placeholder="John Smith">
+            </div>
+
+            <div>
+                <label>Zip / Postal Code</label>
+                <input type="text" placeholder="12345">
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="card-number">
+                <label>Card Number</label>
+                <input type="text" placeholder="1234 5678 9012 3456">
+            </div>
+
+            <div>
+                <label>Expiry Date</label>
+                <input type="text" placeholder="MM/YY">
+            </div>
+
+            <div>
+                <label>CVV/CVC</label>
+                <input type="text" placeholder="123">
+            </div>
+        </div>
+        <div class="row">
+            <div class="tip">
+                <label>Tip (custom)</label>
+                <input id="tipAmount" type="text" placeholder="Enter Custom Tip">
+            </div>
+            <div class="tip">
+                <label>Tip (percent)</label>
+                <select id="selectTip">
+                    <option value="10">10%</option>
+                    <option value="15">15%</option>
+                    <option value="20">20%</option>
+                    <option value="25">25%</option>
+                </select>
+            </div>
+
+        </div>
+        <button class="place-order"><a href="javascript:placeorder();">Place order</a></button>
+    </main>
+
+    <script>
+        function placeorder() {
+            let customtipel = document.getElementById("tipAmount");
+            let pctel = document.getElementById("selectTip");
+            let customTip = customtipel.value;
+            let pct = pctel.selectedOptions[0].value;
+            let tip = 0
+            let tipType = ""
+            if (customTip == "") {
+                tip = pct
+                tipType = "percent"
+            } else {
+                tipType = "custom"
+                tip = customTip
+            }
+            document.location = "receipt.html?tip=" + tip + "&tipType=" + tipType
+        }
+    </script>
+</body>
+
+</html>

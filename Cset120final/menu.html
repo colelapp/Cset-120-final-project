@@ -17,7 +17,7 @@
         <div class="menuItems">
             <h3>Pizza</h3>
             <button id="addPizza">+</button>
-            <div class="pizzaItems">
+            <div class="pizzaItems" id="pizzaSection">
 
                 <div>
                     <img src="https://kitchenatics.com/wp-content/uploads/2020/09/Cheese-pizza-1.jpg">
@@ -76,7 +76,7 @@
             </div>
             <h3>Drinks</h3>
             <button id="addDrinks">+</button>
-            <div class="drinkItems">
+            <div class="drinkItems" id="drinkSection">
                 <div>
                     <img
                         src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS2OG5vWppRdbe_E4nxGYujg9OrgRy96sinPHhoBJ3SoQ&s=10">
@@ -121,7 +121,7 @@
 
             <h3>Sides</h3>
             <button id="addSides">+</button>
-            <div class="sideItems">
+            <div class="sideItems" id="sideSection">
                 <div>
                     <img
                         src="https://media.istockphoto.com/id/2258962000/photo/homemade-spicy-seasoned-french-fries.jpg?s=612x612&w=0&k=20&c=dUvA6Pbl_G_LRjX7Qk5ogo_nAyWjNpzX6ayrzb2Ld_k=">
@@ -158,7 +158,7 @@
 
             <h3>Sweet treats</h3>
             <button id="addTreats">+</button>
-            <div class="treatItems">
+            <div class="treatItems" id="treatSection">
                 <div>
                     <img src="https://bromabakery.com/wp-content/uploads/2015/08/Ultimate-CCCs-6-scaled.jpg">
                     <p class="itemName">Chocolate Chip Cookie</p>
@@ -195,40 +195,21 @@
             </div>
         </div>
         <section class="cart-menu">
-    <h3>Cart</h3>
+            <h3>Cart</h3>
 
-    <div class="cart-row">
-        <span class="cart-column">ITEM</span>
-        <span class="cart-column">PRICE</span>
-        <span class="cart-column cart-quantity">QUANTITY <img src="icon-471759.png" class="remove-button" alt=""></span>
-    </div>
-    <div id="cartItems"></div>
+            <div class="cart-row">
+                <span class="cart-column">ITEM</span>
+                <span class="cart-column">PRICE</span>
+                <span class="cart-column cart-quantity">QUANTITY</span>
+            </div>
+            <div id="cartItems"></div>
 
-    <div class="cart-footer">
-        <h3 class="total">Total: $<span id="cartTotal">0.00</span></h3>
-        <button type="button" class="checkout-button">Checkout</button>
-    </div>
-</section>
-        <button class="checkout-button">checkout</button>
-
-
-
-
-
-
-
-
+            <div class="cart-footer">
+                <h3 class="total">Total: $<span id="cartTotal">0.00</span></h3>
+                <button type="button" class="checkout-button"><a href="checkout.html">Checkout</a></button>
+            </div>
+        </section>
     </main>
-
-
-
-
-
-
-
-
-
-
     <script src="script.js"></script>
 </body>
 
